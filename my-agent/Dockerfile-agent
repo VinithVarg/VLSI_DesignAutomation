@@ -1,0 +1,9 @@
+FROM example-agent-base
+
+WORKDIR /app
+
+RUN mkdir -p /code /root/.codex && chmod 777 /code
+
+COPY agent.py /app/agent.py
+
+ENTRYPOINT ["python3", "/app/agent.py"]

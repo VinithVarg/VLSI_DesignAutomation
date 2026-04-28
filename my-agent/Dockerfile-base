@@ -1,0 +1,18 @@
+FROM ghcr.io/hdl/sim/osvb
+
+WORKDIR /app
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates gnupg git && \
+    mkdir -p /etc/apt/keyrings && \
+    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg && \
+    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" > /etc/apt/sources.list.d/nodesource.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends nodejs python3 python3-pip && \
+    pip3 install --no-cache-dir pytest "cocotb<2" cocotb-bus && \
+    python3 -c "from pathlib import Path; pkg = Path('/usr/local/lib/python3.9/dist-packages/cocotb_tools'); pkg.mkdir(parents=True, exist_ok=True); (pkg / '__init__.py').write_text('from .runner import get_runner\\n', encoding='utf-8'); (pkg / 'runner.py').write_text('from cocotb.runner import get_runner\\n', encoding='utf-8')" && \
+    npm install -g @openai/codex@latest && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN python3 --version && codex --version
